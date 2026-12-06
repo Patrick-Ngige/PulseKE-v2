@@ -11,11 +11,14 @@ interface ComparisonViewProps {
 export function ComparisonView({ influencers, onClose }: ComparisonViewProps) {
   if (influencers.length === 0) return null
 
-  const metrics = [
-    { label: 'Total Followers', key: 'totalFollowers', format: (v: number) => `${(v/1000000).toFixed(1)}M` },
-    { label: 'Avg Engagement', key: 'avgEngagement', format: (v: number) => `${v.toFixed(1)}%` },
-    { label: 'AI Safety Score', key: 'aiScore', format: (v: number) => `${v}%` },
-    { label: 'Active Campaigns', key: 'activeCampaigns', format: (v: number) => v },
+  // Total Followers is summed from each influencer's per-platform accounts
+  // (there's no stored total). Avg Engagement uses the existing overall
+  // `engagement` field. "Active Campaigns" was dropped: there's no data
+  // anywhere linking a Campaign to specific influencer IDs to count from.
+  const metrics: { label: string; key: string; get: (inf: Influencer) => number; format: (v: number) => string }[] = [
+    { label: 'Total Followers', key: 'totalFollowers', get: (inf) => inf.accounts.reduce((sum, acc) => sum + acc.followers, 0), format: (v) => `${(v/1000000).toFixed(1)}M` },
+    { label: 'Avg Engagement', key: 'avgEngagement', get: (inf) => inf.engagement, format: (v) => `${v.toFixed(1)}%` },
+    { label: 'AI Safety Score', key: 'aiScore', get: (inf) => inf.aiScore, format: (v) => `${v}%` },
   ]
 
   return (
@@ -50,19 +53,16 @@ export function ComparisonView({ influencers, onClose }: ComparisonViewProps) {
             </thead>
             <tbody>
               {metrics.map((metric, idx) => {
-                const values = influencers.map(inf => {
-                  const val = (inf as any)[metric.key]
-                  return val
-                })
-                const maxVal = Math.max(...values.filter(v => typeof v === 'number'))
+                const values = influencers.map(metric.get)
+                const maxVal = Math.max(...values)
 
                 return (
                   <tr key={metric.key} style={{ borderBottom: '1px solid var(--bdr)' }}>
                     <td className="p-4 text-[11px] font-mono font-semibold text-t2">{metric.label}</td>
                     {influencers.map((inf, i) => {
                       const val = values[i]
-                      const isMax = val === maxVal && typeof val === 'number'
-                      const formatted = typeof val === 'number' ? metric.format(val) : val
+                      const isMax = val === maxVal
+                      const formatted = metric.format(val)
 
                       return (
                         <td key={inf.id} className="p-4 text-center">
