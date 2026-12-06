@@ -280,7 +280,7 @@ export default function DiscoveryPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-lg" style={{ background:'var(--blue-light)' }}>
                 <div className="text-[10px] font-mono text-blue font-semibold">Total Reach</div>
-                <div className="text-lg font-bold text-blue">{(selectedInfluencer.totalFollowers / 1000000).toFixed(1)}M</div>
+                <div className="text-lg font-bold text-blue">{selectedInfluencer.reach}</div>
               </div>
               <div className="p-3 rounded-lg" style={{ background:'var(--amber-light)' }}>
                 <div className="text-[10px] font-mono text-amber font-semibold">Avg Engagement</div>
