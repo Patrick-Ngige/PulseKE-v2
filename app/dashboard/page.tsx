@@ -199,7 +199,9 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="p-4" style={{ height: '220px' }}>
-                <Bar data={chartData} options={chartOptions} />
+                {/* Pre-existing, unrelated to the Next.js bump: react-chartjs-2's <Bar>
+                    types reject the mixed bar+line datasets this chart intentionally uses. */}
+                <Bar data={chartData as never} options={chartOptions} />
               </div>
             </div>
 

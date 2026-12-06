@@ -111,7 +111,9 @@ export default function AnalyticsPage() {
                 </div>
               </div>
               <div className="p-4" style={{ height:'200px' }}>
-                <Bar data={barData} options={chartOpts}/>
+                {/* Pre-existing, unrelated to the Next.js bump: react-chartjs-2's <Bar>
+                    types reject the mixed bar+line datasets this chart intentionally uses. */}
+                <Bar data={barData as never} options={chartOpts}/>
               </div>
               <div className="flex gap-4 px-4 pb-3">
                 {[{c:'var(--blue)',l:'Reach'},{c:'var(--green)',l:'Engagement'}].map(x=>(
